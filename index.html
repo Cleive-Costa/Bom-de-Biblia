@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Bom de Bíblia - Evangelhos</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e67e22;
+            --success: #27ae60;
+            --error: #c0392b;
+            --bg: #ecf0f1;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            color: #333;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .score-board {
+            font-weight: bold;
+            font-size: 1.1em;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 15px;
+        }
+
+        main {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-card {
+            margin-bottom: 20px;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .diff-facil { background-color: #2980b9; }
+        .diff-media { background-color: #f39c12; }
+        .diff-dificil { background-color: #8e44ad; }
+
+        .question-text {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.4;
+            color: #2c3e50;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid #dfe6e9;
+            padding: 16px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 1.05em;
+            color: #444;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: var(--success);
+            color: #155724;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: var(--error);
+            color: #721c24;
+            opacity: 0.7;
+        }
+
+        .explanation-box {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #fff3cd;
+            border-left: 5px solid var(--accent);
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .explanation-title {
+            font-weight: 800;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .verse-ref {
+            font-style: italic;
+            font-weight: bold;
+            color: var(--primary);
+            margin-top: 8px;
+            display: block;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            padding-top: 8px;
+        }
+
+        footer {
+            padding: 15px;
+            background: #fff;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: center;
+        }
+
+        .next-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 0;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            display: none;
+            width: 90%;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: background 0.3s;
+        }
+        
+        .next-btn:active { background-color: #1a252f; }
+
+        .start-screen, .end-screen {
+            text-align: center;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 30px;
+            box-shadow: 0 4px 10px rgba(230, 126, 34, 0.4);
+        }
+
+        h1 { color: var(--primary); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div id="start-screen" class="start-screen">
+            <h1 style="font-size: 2.5em; margin-bottom: 10px;">📖<br>Bom de Bíblia</h1>
+            <p style="font-size: 1.1em; color: #7f8c8d;">Simulado dos 4 Evangelhos</p>
+            <div style="background: #eef2f3; padding: 15px; border-radius: 10px; margin: 20px 0; text-align: left; width: 100%;">
+                <p><strong>📝 Total:</strong> 50 Questões</p>
+                <p><strong>⚡ Níveis:</strong> Fácil, Médio e Difícil</p>
+                <p><strong>🎯 Objetivo:</strong> Acertar e aprender!</p>
+            </div>
+            <button class="btn-primary" onclick="startQuiz()">INICIAR PROVA</button>
+        </div>
+
+        <div id="quiz-screen" style="display: none; height: 100%; flex-direction: column;">
+            <header>
+                <div style="font-size: 0.9em;">Questão <span id="q-current" style="font-weight: bold;">1</span>/<span id="q-total">50</span></div>
+                <div class="score-board">🏆 <span id="score">0</span></div>
+            </header>
+            
+            <main>
+                <div class="question-card">
+                    <span id="difficulty-badge" class="difficulty-badge diff-facil">Fácil</span>
+                    <div id="question-text" class="question-text">Carregando...</div>
+                    
+                    <div id="options-container" class="options-grid"></div>
+
+                    <div id="explanation" class="explanation-box">
+                        <span id="feedback-title" class="explanation-title"></span>
+                        <span id="explanation-text"></span>
+                        <span id="verse-ref" class="verse-ref"></span>
+                    </div>
+                </div>
+            </main>
+
+            <footer>
+                <button id="next-btn" class="next-btn" onclick="nextQuestion()">PRÓXIMA ➜</button>
+            </footer>
+        </div>
+
+        <div id="end-screen" class="end-screen" style="display: none;">
+            <h2>Simulado Finalizado!</h2>
+            <p style="color: #7f8c8d;">Sua pontuação final foi:</p>
+            <h1 id="final-score" style="color: var(--accent); font-size: 4em; margin: 10px 0;">0</h1>
+            <p id="final-msg" style="font-weight: bold; font-size: 1.2em;"></p>
+            <button class="btn-primary" onclick="startQuiz()">REFAZER SIMULADO</button>
+        </div>
+    </div>
+
+    <script>
+        // --- BANCO DE DADOS DE 50 QUESTÕES ---
+        const questionsDB = [
+            // === FÁCEIS (1-15) ===
+            { id: 1, text: "Quem foi o precursor que batizava no deserto e anunciava a vinda de Jesus?", options: ["Pedro", "João Batista", "Tiago", "Paulo"], correct: 1, difficulty: 1, explanation: "João Batista preparou o caminho do Senhor.", ref: "Marcos 1:4" },
+            { id: 2, text: "Qual foi o primeiro milagre de Jesus registrado em João?", options: ["Cura do cego", "Multiplicação dos pães", "Água em vinho", "Andar sobre as águas"], correct: 2, difficulty: 1, explanation: "Foi nas bodas de Caná da Galileia.", ref: "João 2:11" },
+            { id: 3, text: "Onde Jesus nasceu?", options: ["Nazaré", "Jerusalém", "Belém", "Cafarnaum"], correct: 2, difficulty: 1, explanation: "Nasceu em Belém da Judeia.", ref: "Mateus 2:1" },
+            { id: 4, text: "Quantos apóstolos Jesus escolheu?", options: ["7", "10", "12", "70"], correct: 2, difficulty: 1, explanation: "Jesus chamou doze para estarem com ele.", ref: "Marcos 3:14" },
+            { id: 5, text: "Quem traiu Jesus?", options: ["Tomé", "Pedro", "Judas Iscariotes", "Pilatos"], correct: 2, difficulty: 1, explanation: "Judas entregou Jesus por dinheiro.", ref: "Mateus 26:14" },
+            { id: 6, text: "Qual a profissão de Pedro?", options: ["Cobrador de impostos", "Pescador", "Carpinteiro", "Soldado"], correct: 1, difficulty: 1, explanation: "Ele era pescador no mar da Galileia.", ref: "Mateus 4:18" },
+            { id: 7, text: "Jesus disse: 'Eu sou o caminho, a verdade e a...'", options: ["Luz", "Esperança", "Vida", "Paz"], correct: 2, difficulty: 1, explanation: "Ninguém vem ao Pai senão por Ele.", ref: "João 14:6" },
+            { id: 8, text: "Em qual rio Jesus foi batizado?", options: ["Nilo", "Eufrates", "Jordão", "Tigre"], correct: 2, difficulty: 1, explanation: "Batizado por João no rio Jordão.", ref: "Mateus 3:13" },
+            { id: 9, text: "Quem negou Jesus três vezes?", options: ["João", "Judas", "Pedro", "André"], correct: 2, difficulty: 1, explanation: "Pedro negou antes que o galo cantasse.", ref: "Lucas 22:61" },
+            { id: 10, text: "Nome da mãe de Jesus?", options: ["Isabel", "Marta", "Maria", "Ana"], correct: 2, difficulty: 1, explanation: "O anjo Gabriel anunciou a Maria.", ref: "Lucas 1:30" },
+            { id: 11, text: "Quem subiu na árvore para ver Jesus?", options: ["Zaqueu", "Bartimeu", "Lázaro", "Mateus"], correct: 0, difficulty: 1, explanation: "Zaqueu era de pequena estatura.", ref: "Lucas 19:4" },
+            { id: 12, text: "Quem ressuscitou Lázaro?", options: ["Pedro", "Paulo", "Jesus", "Elias"], correct: 2, difficulty: 1, explanation: "Jesus disse: Lázaro, vem para fora.", ref: "João 11:43" },
+            { id: 13, text: "O que Jesus multiplicou para a multidão?", options: ["Ouro", "Pães e Peixes", "Vinho", "Azeite"], correct: 1, difficulty: 1, explanation: "Cinco pães e dois peixes alimentaram a multidão.", ref: "João 6:9" },
+            { id: 14, text: "Quem caminhou sobre as águas com Jesus, mas afundou por medo?", options: ["Tiago", "João", "Pedro", "Judas"], correct: 2, difficulty: 1, explanation: "Pedro andou, mas duvidou ao ver o vento.", ref: "Mateus 14:29-30" },
+            { id: 15, text: "Qual festa judaica Jesus celebrava na Última Ceia?", options: ["Pentecostes", "Tabernáculos", "Páscoa", "Purim"], correct: 2, difficulty: 1, explanation: "Eles prepararam a Páscoa.", ref: "Lucas 22:13" },
+
+            // === MÉDIAS (16-35) ===
+            { id: 16, text: "O que representa a semente entre espinhos na parábola do Semeador?", options: ["Quem não entende", "Sufocados pelas riquezas", "Sem raiz", "Fruto abundante"], correct: 1, difficulty: 2, explanation: "Os cuidados do mundo sufocam a palavra.", ref: "Mateus 13:22" },
+            { id: 17, text: "Para quem Jesus disse: 'Necessário vos é nascer de novo'?", options: ["Nicodemos", "Zaqueu", "Pilatos", "Caifás"], correct: 0, difficulty: 2, explanation: "Nicodemos foi ter com Jesus de noite.", ref: "João 3:3" },
+            { id: 18, text: "Qual evangelista era médico?", options: ["Mateus", "Marcos", "Lucas", "João"], correct: 2, difficulty: 2, explanation: "Lucas é chamado de médico amado.", ref: "Cl 4:14" },
+            { id: 19, text: "Título na placa da cruz (INRI) significava:", options: ["Filho de Deus", "Rei dos Judeus", "Salvador", "Messias"], correct: 1, difficulty: 2, explanation: "Jesus Nazareno, o Rei dos Judeus.", ref: "João 19:19" },
+            { id: 20, text: "Qual discípulo duvidou da ressurreição?", options: ["Filipe", "Tomé", "Tiago", "Bartolomeu"], correct: 1, difficulty: 2, explanation: "Tomé queria ver as marcas dos cravos.", ref: "João 20:25" },
+            { id: 21, text: "No Sermão da Montanha, quem 'verá a Deus'?", options: ["Os mansos", "Os limpos de coração", "Os pacificadores", "Os que choram"], correct: 1, difficulty: 2, explanation: "Bem-aventurados os limpos de coração.", ref: "Mateus 5:8" },
+            { id: 22, text: "Quem carregou a cruz de Jesus?", options: ["José de Arimateia", "Simão Cireneu", "João", "Barnabé"], correct: 1, difficulty: 2, explanation: "Simão Cireneu foi obrigado a levá-la.", ref: "Marcos 15:21" },
+            { id: 23, text: "Quem pediu a cabeça de João Batista?", options: ["Herodiades (através da filha)", "Jezabel", "Dalila", "Maria Madalena"], correct: 0, difficulty: 2, explanation: "A filha de Herodias pediu a cabeça em um prato.", ref: "Mateus 14:8" },
+            { id: 24, text: "Quantos leprosos voltaram para agradecer a Jesus após a cura?", options: ["Todos os 10", "Apenas 1", "5", "Nenhum"], correct: 1, difficulty: 2, explanation: "Apenas um, que era samaritano, voltou.", ref: "Lucas 17:15" },
+            { id: 25, text: "Qual parábola fala de um filho que gasta tudo e volta arrependido?", options: ["O Jovem Rico", "O Bom Samaritano", "O Filho Pródigo", "A Ovelha Perdida"], correct: 2, difficulty: 2, explanation: "A parábola do Filho Pródigo ilustra o perdão do Pai.", ref: "Lucas 15" },
+            { id: 26, text: "Quem lavou os pés de Jesus com lágrimas e enxugou com os cabelos?", options: ["Marta", "Uma mulher pecadora", "A mulher samaritana", "Sua mãe"], correct: 1, difficulty: 2, explanation: "Uma mulher pecadora na cidade fez isso na casa do fariseu.", ref: "Lucas 7:38" },
+            { id: 27, text: "Qual foi o sinal que Judas combinou para identificar Jesus?", options: ["Um abraço", "Um beijo", "Um aperto de mão", "Apontar o dedo"], correct: 1, difficulty: 2, explanation: "Aquele a quem eu beijar, esse é.", ref: "Mateus 26:48" },
+            { id: 28, text: "O véu do templo se rasgou em que momento?", options: ["No nascimento de Jesus", "No batismo", "Na morte de Jesus", "Na ressurreição"], correct: 2, difficulty: 2, explanation: "Quando Jesus entregou o espírito, o véu rasgou-se de alto a baixo.", ref: "Mateus 27:51" },
+            { id: 29, text: "Quem disse: 'Senhor, a quem iremos nós? Tu tens as palavras da vida eterna'?", options: ["Pedro", "João", "Tomé", "Natanael"], correct: 0, difficulty: 2, explanation: "Pedro respondeu isso após muitos discípulos abandonarem Jesus.", ref: "João 6:68" },
+            { id: 30, text: "O que Jesus escreveu no chão quando trouxeram a mulher adúltera?", options: ["Os pecados dela", "A lei de Moisés", "Não é revelado", "O nome dos acusadores"], correct: 2, difficulty: 2, explanation: "A Bíblia diz apenas que ele escrevia na terra; o conteúdo não é revelado.", ref: "João 8:6" },
+
+            // === DIFÍCEIS (36-50) ===
+            { id: 31, text: "Nome do servo que teve a orelha cortada por Pedro?", options: ["Anás", "Malco", "Caifás", "Alexandre"], correct: 1, difficulty: 3, explanation: "João identifica o servo como Malco.", ref: "João 18:10" },
+            { id: 32, text: "Única frase de Jesus na cruz em Mateus?", options: ["Pai perdoa-lhes", "Tudo está consumado", "Eli, Eli, lamá sabactâni", "Tenho sede"], correct: 2, difficulty: 3, explanation: "Deus meu, Deus meu, por que me desamparaste?", ref: "Mateus 27:46" },
+            { id: 33, text: "Idade aproximada de Jesus ao iniciar o ministério (segundo Lucas)?", options: ["20 anos", "25 anos", "30 anos", "33 anos"], correct: 2, difficulty: 3, explanation: "Lucas diz que ele tinha 'cerca de trinta anos'.", ref: "Lucas 3:23" },
+            { id: 34, text: "Qual evangelho NÃO narra a instituição da Santa Ceia (pão/vinho)?", options: ["Mateus", "Marcos", "Lucas", "João"], correct: 3, difficulty: 3, explanation: "João foca no Lava-pés e discurso, não no ritual do pão.", ref: "João 13" },
+            { id: 35, text: "Onde Jesus curou um cego em duas etapas (via homens como árvores)?", options: ["Jericó", "Betsaida", "Cafarnaum", "Naim"], correct: 1, difficulty: 3, explanation: "Ocorreu em Betsaida.", ref: "Marcos 8:22" },
+            { id: 36, text: "Qual evangelho usa 'Reino dos Céus' em vez de 'Reino de Deus'?", options: ["Mateus", "Marcos", "Lucas", "João"], correct: 0, difficulty: 3, explanation: "Mateus escrevia para judeus e evitava usar o nome de Deus.", ref: "Mateus" },
+            { id: 37, text: "Número exato de peixes na pesca milagrosa em João 21?", options: ["100", "120", "144", "153"], correct: 3, difficulty: 3, explanation: "Simão Pedro puxou a rede com 153 grandes peixes.", ref: "João 21:11" },
+            { id: 38, text: "O que significa 'Gólgota'?", options: ["Lugar de Caveira", "Lugar de Morte", "Monte da Oliveira", "Lugar de Sacrifício"], correct: 0, difficulty: 3, explanation: "Gólgota significa Lugar da Caveira.", ref: "João 19:17" },
+            { id: 39, text: "Qual evangelho começa com 'No princípio era o Verbo'?", options: ["Mateus", "Marcos", "Lucas", "João"], correct: 3, difficulty: 3, explanation: "João apresenta Jesus como o Verbo (Logos) eterno.", ref: "João 1:1" },
+            { id: 40, text: "Quem eram os 'Filhos do Trovão' (Boanerges)?", options: ["Pedro e André", "Tiago e João", "Judas e Simão", "Filipe e Bartolomeu"], correct: 1, difficulty: 3, explanation: "Jesus apelidou Tiago e João de Boanerges.", ref: "Marcos 3:17" },
+            { id: 41, text: "A quem Jesus chamou de 'raposa'?", options: ["Pilatos", "Caifás", "Herodes Antipas", "Satanás"], correct: 2, difficulty: 3, explanation: "Ide e dizei àquela raposa (referindo-se a Herodes).", ref: "Lucas 13:32" },
+            { id: 42, text: "Qual a única pessoa que Jesus proibiu de segui-lo após ser curada?", options: ["O cego Bartimeu", "O endemoninhado gadareno", "A mulher do fluxo de sangue", "O leproso"], correct: 1, difficulty: 3, explanation: "Jesus mandou o gadareno voltar para sua casa e contar o que Deus fez.", ref: "Marcos 5:19" },
+            { id: 43, text: "Quem profetizou: 'Convém que um homem morra pelo povo'?", options: ["Pilatos", "Caifás", "Anás", "Gamaliel"], correct: 1, difficulty: 3, explanation: "Caifás, sendo sumo sacerdote naquele ano, profetizou isso.", ref: "João 11:50" },
+            { id: 44, text: "Onde estava Jesus quando transformou água em vinho?", options: ["Cafarnaum", "Nazaré", "Caná", "Betânia"], correct: 2, difficulty: 3, explanation: "Este princípio de sinais fez Jesus em Caná da Galileia.", ref: "João 2:11" },
+            { id: 45, text: "Qual evangelho é endereçado a 'Teófilo'?", options: ["Mateus", "Marcos", "Lucas", "João"], correct: 2, difficulty: 3, explanation: "Lucas escreve seu evangelho (e Atos) para Teófilo.", ref: "Lucas 1:3" },
+            { id: 46, text: "Em qual língua estava escrito o título na cruz, ALÉM do Hebraico e Latim?", options: ["Aramaico", "Grego", "Egípcio", "Persa"], correct: 1, difficulty: 3, explanation: "Estava escrito em Hebraico, Grego e Latim.", ref: "João 19:20" },
+            { id: 47, text: "Quanto pesava a mistura de mirra e aloés trazida por Nicodemos?", options: ["10 libras", "50 libras", "Quase 100 libras", "200 libras"], correct: 2, difficulty: 3, explanation: "Nicodemos trouxe quase cem libras (cerca de 30-40kg) de especiarias.", ref: "João 19:39" },
+            { id: 48, text: "Qual discípulo foi chamado enquanto estava debaixo de uma figueira?", options: ["Filipe", "André", "Natanael", "Mateus"], correct: 2, difficulty: 3, explanation: "Jesus disse: Antes que Filipe te chamasse, te vi eu estando tu debaixo da figueira.", ref: "João 1:48" },
+            { id: 49, text: "O termo 'Corbã' mencionado em Marcos refere-se a:", options: ["Um imposto romano", "Uma oferta dada a Deus", "Um tipo de pão", "Uma cidade"], correct: 1, difficulty: 3, explanation: "Corbã é uma oferta consagrada a Deus, usada como desculpa para não ajudar os pais.", ref: "Marcos 7:11" },
+            { id: 50, text: "Quem substituiu Judas Iscariotes entre os 12 (mencionado em Atos, mas base nos Evangelhos)?", options: ["Paulo", "Matias", "Barnabé", "Silas"], correct: 1, difficulty: 3, explanation: "Matias foi escolhido por sorteio.", ref: "Atos 1:26 (Complemento dos Evangelhos)" }
+        ];
+
+        // LÓGICA DO APP
+        let gameState = { score: 0, currentQuestionIndex: 0, questionsQueue: [], isAnswered: false };
+        const screens = { start: document.getElementById('start-screen'), quiz: document.getElementById('quiz-screen'), end: document.getElementById('end-screen') };
+        const ui = {
+            qText: document.getElementById('question-text'),
+            optContainer: document.getElementById('options-container'),
+            badge: document.getElementById('difficulty-badge'),
+            score: document.getElementById('score'),
+            currQ: document.getElementById('q-current'),
+            nextBtn: document.getElementById('next-btn'),
+            explanation: document.getElementById('explanation'),
+            expText: document.getElementById('explanation-text'),
+            ref: document.getElementById('verse-ref'),
+            fbTitle: document.getElementById('feedback-title')
+        };
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function startQuiz() {
+            gameState.score = 0;
+            gameState.currentQuestionIndex = 0;
+            gameState.questionsQueue = shuffle([...questionsDB]); // Mistura todas as 50
+            
+            screens.start.style.display = 'none';
+            screens.end.style.display = 'none';
+            screens.quiz.style.display = 'flex';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = gameState.questionsQueue[gameState.currentQuestionIndex];
+            gameState.isAnswered = false;
+            ui.explanation.style.display = 'none';
+            ui.nextBtn.style.display = 'none';
+            ui.optContainer.innerHTML = '';
+            ui.currQ.textContent = gameState.currentQuestionIndex + 1;
+            ui.qText.textContent = q.text;
+            ui.score.textContent = gameState.score;
+
+            ui.badge.className = 'difficulty-badge';
+            if(q.difficulty === 1) { ui.badge.classList.add('diff-facil'); ui.badge.textContent = 'Fácil (10pts)'; }
+            else if(q.difficulty === 2) { ui.badge.classList.add('diff-media'); ui.badge.textContent = 'Média (20pts)'; }
+            else { ui.badge.classList.add('diff-dificil'); ui.badge.textContent = 'Difícil (30pts)'; }
+
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(i, q);
+                ui.optContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx, q) {
+            if(gameState.isAnswered) return;
+            gameState.isAnswered = true;
+            const btns = ui.optContainer.children;
+            const isCorrect = idx === q.correct;
+
+            btns[idx].classList.add(isCorrect ? 'correct' : 'wrong');
+            if(!isCorrect) btns[q.correct].classList.add('correct');
+            
+            for(let b of btns) b.disabled = true;
+
+            if(isCorrect) {
+                gameState.score += q.difficulty === 3 ? 30 : q.difficulty === 2 ? 20 : 10;
+                ui.score.textContent = gameState.score;
+                ui.fbTitle.textContent = "✅ Correto!";
+                ui.fbTitle.style.color = "#155724";
+            } else {
+                ui.fbTitle.textContent = "❌ Incorreto";
+                ui.fbTitle.style.color = "#721c24";
+            }
+
+            ui.expText.textContent = q.explanation;
+            ui.ref.textContent = "📖 " + q.ref;
+            ui.explanation.style.display = 'block';
+            ui.nextBtn.style.display = 'block';
+            
+            // Auto scroll to bottom
+            setTimeout(() => ui.nextBtn.scrollIntoView({behavior: "smooth"}), 100);
+        }
+
+        function nextQuestion() {
+            gameState.currentQuestionIndex++;
+            if(gameState.currentQuestionIndex < gameState.questionsQueue.length) loadQuestion();
+            else finishQuiz();
+        }
+
+        function finishQuiz() {
+            screens.quiz.style.display = 'none';
+            screens.end.style.display = 'flex';
+            document.getElementById('final-score').textContent = gameState.score;
+            
+            const maxScore = gameState.questionsQueue.reduce((a, b) => a + (b.difficulty===3?30:b.difficulty===2?20:10), 0);
+            const pct = (gameState.score / maxScore) * 100;
+            
+            let msg = "Continue estudando!";
+            if(pct > 50) msg = "Bom trabalho!";
+            if(pct > 80) msg = "Excelente! Você é Bom de Bíblia!";
+            
+            document.getElementById('final-msg').textContent = msg;
+        }
+    </script>
+</body>
+</html>
+
